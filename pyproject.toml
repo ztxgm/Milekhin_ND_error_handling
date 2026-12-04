@@ -1,0 +1,23 @@
+[project]
+name = "milekhin-nd-error-handling"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "nk", email = "ztxgm@yandex.ru" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.1",
+    "loguru>=0.8.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+milekhin-nd-error-handling = "milekhin_nd_error_handling:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
