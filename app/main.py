@@ -1,5 +1,6 @@
+import uuid
 from fastapi.exceptions import RequestValidationError
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
 from app import handlers
 from app.config import settings
@@ -20,3 +21,12 @@ async def root():
 
 app.add_exception_handler(Exception, handlers.global_exception_handler)
 app.add_exception_handler(RequestValidationError, handlers.validation_exception_handler)
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    return response
