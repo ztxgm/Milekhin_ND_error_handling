@@ -1,7 +1,7 @@
-from pydantic import EmailStr, Field
+import re
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class ErrorResponse(BaseModel):
@@ -17,6 +17,15 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=16)
     phone: str | None = "Unknown"
+
+    @field_validator("password")
+    @classmethod
+    def password_complexity(cls, value: str) -> str:
+        if not re.search(r"\d", value):
+            raise ValueError("Password must contain at least one digit")
+        if not re.search(r"[^\w\s]", value):
+            raise ValueError("Password must contain at least one special character")
+        return value
 
 
 class ValidationErrorDetail(BaseModel):
