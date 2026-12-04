@@ -1,3 +1,4 @@
+from app.log_rotation import Rotator
 import json
 import sys
 import uuid
@@ -52,7 +53,7 @@ def setup_logging():
     # Файл: JSON, ротация раз в сутки, хранение 7 дней, сжатие
     logger.add(
         settings.log_file,
-        rotation="1 day",
+        rotation=Rotator(size_bytes=10 * 1024 * 1024).should_rotate,  # 10 МБ + раз в сутки
         retention="7 days",
         compression="gz",
         serialize=True,
