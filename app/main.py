@@ -16,3 +16,5 @@ app.add_exception_handler(CustomExceptionB, handlers.custom_exception_b_handler)
 @app.get("/")
 async def root():
     return {"message": "Hello, Error Handling Lab!"}
+
+app.add_exception_handler(Exception, handlers.global_exception_handler)

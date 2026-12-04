@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
 
@@ -17,3 +17,20 @@ async def trigger_b(item_id: int):
     if item_id > 100:
         raise CustomExceptionB(f"Item {item_id} not found")
     return {"message": f"Item {item_id} exists"}
+
+
+@router.get("/boom")
+async def boom():
+    raise RuntimeError("Unexpected internal error")
+
+
+@router.post("/echo")
+async def echo(request: Request):
+    return await request.json()
+
+
+@router.post("/echo-error")
+async def echo_error(request: Request):
+    # читаем тело и падаем, чтобы увидеть маскирование в логе
+    data = await request.json()
+    raise CustomExceptionA(f"Echo error, keys: {list(data)}")
