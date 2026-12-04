@@ -1,3 +1,4 @@
+from app.schemas import ProblemDetails, ValidationErrorDetail
 from fastapi.exceptions import RequestValidationError
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -52,20 +53,17 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     await log_error(request, exc, 422)
 
     errors = [
-        {
-            "field": ".".join(str(loc) for loc in error["loc"]),
-            "message": error["msg"],
-            "type": error["type"],
-        }
+        ValidationErrorDetail(
+            field=".".join(str(loc) for loc in error["loc"]),
+            message=error["msg"],
+            code=error["type"],
+        )
         for error in exc.errors()
     ]
 
+    problem = ProblemDetails(instance=request.url.path, errors=errors or None)
     return JSONResponse(
         status_code=422,
-        content=ErrorResponse(
-            status_code=422,
-            error_type="ValidationError",
-            message="Request validation failed",
-            details=errors,
-        ).model_dump(),
+        content=problem.model_dump(),
+        media_type="application/problem+json",
     )
