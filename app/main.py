@@ -1,3 +1,4 @@
+from fastapi.exceptions import RequestValidationError
 from fastapi import FastAPI
 
 from app import handlers
@@ -18,3 +19,4 @@ async def root():
     return {"message": "Hello, Error Handling Lab!"}
 
 app.add_exception_handler(Exception, handlers.global_exception_handler)
+app.add_exception_handler(RequestValidationError, handlers.validation_exception_handler)
