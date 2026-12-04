@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
 
@@ -34,3 +34,8 @@ async def echo_error(request: Request):
     # читаем тело и падаем, чтобы увидеть маскирование в логе
     data = await request.json()
     raise CustomExceptionA(f"Echo error, keys: {list(data)}")
+
+
+@router.get("/forbidden")
+async def forbidden():
+    raise HTTPException(status_code=403, detail="Access denied")

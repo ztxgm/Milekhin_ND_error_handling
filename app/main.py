@@ -1,3 +1,4 @@
+from starlette.exceptions import HTTPException as StarletteHTTPException
 import uuid
 from fastapi.exceptions import RequestValidationError
 from fastapi import FastAPI, Request
@@ -30,3 +31,4 @@ async def request_id_middleware(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
     return response
+app.add_exception_handler(StarletteHTTPException, handlers.http_exception_handler)
